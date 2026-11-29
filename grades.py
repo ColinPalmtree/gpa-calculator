@@ -6,7 +6,7 @@
 # a grade can be typed as a letter (B+) or a percent (88 or 88%)
 # percent is converted into a letter first, then the letter gets its points
 
-from erros import InvalidGradeErr
+from errors import InvalidGradeErr
 
 # letter grade --> grade points (FGCU scale)
 Grade_points = {
@@ -26,7 +26,7 @@ Grade_points = {
 
 # lowest percent needed for each letter grade
 # FGCU does not set these and they vary by professor,
-#so this useds a normal 10 point scale with +/_
+#so this uses a normal 10 point scale with +/_
 Perecent_cutoffs = [
   (93, "A"),
   (90, "A"),
@@ -64,7 +64,13 @@ def percent_to_letter(percent):
   try:
     percent = float(percent)
   except (ValueError, TypeError):
-    raise InvalidGrdeErr(f"'{percent} isn't a number")
+    raise InvalidGradeErr(f"'{percent} isn't a number")
+  if percent < Min_percent or percent > Max_percent:
+    raise InvalidGradeErr(f"'{percent}' has to be {Min_percent}-{Max_percent} (you put {percent:g})")
+  for cutoff, letter in Percent_cutoffs:
+    if percent >= cutoff:
+      return letter
+  return "F" # shouldn't get here considering cutoff is 0
 
 def parse_grade(grade):
   # takes whatever the user typed and gives back a letter grade
@@ -73,8 +79,24 @@ def parse_grade(grade):
     raise InvalidGradeErr("Grade cannot be True or False")
 
   # already number
-    if isinstance(grade, (int, float)):
+  if isinstance(grade, (int, float)):
       return percent_to_letter(grade)
+    
+  text = clean_letter(grade)
+  if text == "":
+    raise InvalidGradeErr ("Grade can't be blank")
+
+  #letter grade 
+  if text in Grade_points:
+    return text
+
+  # percent typed as text like "88" and "88%"
+  number = text.rstrip("%").strip()
+  try:
+    float(number)
+  except ValueError:
+    raise InvalidGradeErr(f"'{grade}' isn't a grade (use a letter like B+ or a percent like 88)")
+  return percent_to_letter(number)
 
 def is_passing(letter):
   # at FGCU D- and up is pasisng for undergrads (you get the credits for the class),
