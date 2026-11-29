@@ -26,10 +26,10 @@ Grade_points = {
 
 # lowest percent needed for each letter grade
 # FGCU does not set these and they vary by professor,
-#so this uses a normal 10 point scale with +/_
-Perecent_cutoffs = [
+#so this uses a normal 10 point scale with +/-
+Percent_cutoffs = [
   (93, "A"),
-  (90, "A"),
+  (90, "A-"),
   (87, "B+"),
   (83, "B"),
   (80, "B-"),
@@ -47,15 +47,15 @@ Max_percent = 100
 
 def clean_letter(letter):
   # "b+" --> "B+"
-  return str(letter)strip().upper()
+  return str(letter).strip().upper()
 
 def is_valid_letter(letter):
-return clean_letter(letter) in Grade_points
+  return clean_letter(letter) in Grade_points
 
 
 def letter_to_points(letter):
-  letter + clean_letter(letter)
-  if letter not in Grade_points[letter]
+  letter = clean_letter(letter)
+  if letter not in Grade_points:
     raise InvalidGradeErr(f"'{letter}' is not a letter grade (use A, A-, B+ ... F)")
   return Grade_points[letter]
 
@@ -64,9 +64,9 @@ def percent_to_letter(percent):
   try:
     percent = float(percent)
   except (ValueError, TypeError):
-    raise InvalidGradeErr(f"'{percent} isn't a number")
+    raise InvalidGradeErr(f"'{percent}' isn't a number")
   if percent < Min_percent or percent > Max_percent:
-    raise InvalidGradeErr(f"'{percent}' has to be {Min_percent}-{Max_percent} (you put {percent:g})")
+    raise InvalidGradeErr(f"percent has to be {Min_percent}-{Max_percent} (you put {percent:g})")
   for cutoff, letter in Percent_cutoffs:
     if percent >= cutoff:
       return letter
@@ -74,7 +74,7 @@ def percent_to_letter(percent):
 
 def parse_grade(grade):
   # takes whatever the user typed and gives back a letter grade
-  # "b+" --> "B+", 88 --> "B+", "88%" --> "b+"
+  # "b+" --> "B+", 88 --> "B+", "88%" --> "B+"
   if isinstance(grade, bool):
     raise InvalidGradeErr("Grade cannot be True or False")
 
@@ -99,6 +99,6 @@ def parse_grade(grade):
   return percent_to_letter(number)
 
 def is_passing(letter):
-  # at FGCU D- and up is pasisng for undergrads (you get the credits for the class),
+  # at FGCU D- and up is passing for undergrads (you get the credits for the class),
   # although some majors require a C or better 
   return letter_to_points(letter) > 0.0
