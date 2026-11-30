@@ -1,0 +1,38 @@
+storage.py - Pseudocode
+
+What this file does: it saves the student to a text file and loads them back in later.
+
+How the save file looks (one thing per line, split up with "|"):
+  STUDENT|Sample Student
+  SEMESTER|Fall 2026
+  COURSE|COP 1500 Intro to CS|3|A
+
+SEP is "|" and the default file name is "gpa_data.txt".
+
+student_to_lines(student)
+- Start the list with "STUDENT|" and the student's name
+- For each semester, add a "SEMESTER|" line with its name
+- Under that, add a "COURSE|name|credits|letter" line for each of its courses
+- If a course name has a "|" in it, swap it for "/" so it doesn't mess up the file
+- Return all the lines
+
+save_student(student, filename)
+- Turn the student into lines
+- Open the file for writing (using "with" so it closes on its own)
+- Write each line on its own line
+- Return how many lines got written
+
+load_student(filename)
+- Open the file and read all the lines
+- Start with no student, no semester, and an empty list of warnings
+- Go through each line, keeping track of the line number:
+  - Cut the extra spaces off
+  - If it's blank or starts with "#", skip it (that's a comment)
+  - Split it on "|" and look at the first part (the tag)
+  - If it's STUDENT, make a new Student with that name
+  - If it's SEMESTER, make sure there's a student first (if not, raise SaveFileErr), then add the semester
+  - If it's COURSE, make sure there's a semester first and the line has exactly 4 parts (if not, raise SaveFileErr), then make the Course and add it
+  - If it's anything else, raise SaveFileErr ("unknown tag")
+  - If any of that causes a GPAError, ValueError, or IndexError, don't crash. Just add "skipped line N" and the reason to the warnings and keep going
+- If there's still no student at the end, it wasn't a real save file, so raise SaveFileErr
+- Otherwise return the student and the warnings

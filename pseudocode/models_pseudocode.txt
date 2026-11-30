@@ -1,0 +1,140 @@
+models.py - Pseudocode
+
+What this file does: it has the 3 main classes, Course, Semester, and Student, and it does all the GPA math.
+
+A student has a bunch of semesters, and each semester has a bunch of courses.
+Quality points = grade points x credits
+GPA = total quality points / total credits
+
+Functions
+
+validate_credits(credits)
+- Try to turn credits into a whole number
+- If that doesn't work, raise InvalidCreditsErr
+- If it's less than 1 or more than 6, raise InvalidCreditsErr
+- Otherwise return the credits
+
+calculate_gpa(points, credits)
+- If credits is 0, return None since you can't divide by 0
+- Otherwise return points / credits
+
+Class Course
+
+Constructor(name, credits, grade)
+- Cut the extra spaces off the name
+- If the name is empty, raise ValueError
+- Save the name
+- Check the credits with validate_credits
+- Turn the grade into a letter with parse_grade (so 91 becomes "A-")
+
+set_grade(grade)
+- Change the letter grade using parse_grade
+
+grade_points()
+- Return how many points the letter grade is worth
+
+quality_points()
+- Return grade points x credits
+
+earned_credits()
+- If the grade is passing, return the credits
+- If not, return 0 since an F doesn't earn any credits
+
+to_record()
+- Return the name, credits, and letter as a tuple
+
+__str__()
+- Return the course as a string like "Math (3 cr) - A"
+
+Class Semester
+
+Constructor(term_name)
+- Cut the extra spaces off the name
+- If it's empty, raise ValueError
+- Save the name
+- Make an empty list for the courses
+
+find_course(course_name)
+- Go through every course in the semester
+- Compare the names without caring about capitals or extra spaces
+- If one matches, return it
+- If nothing matches, return None
+
+add_course(course)
+- Check if the course is already there using find_course
+- If it is, raise DuplicateCourseErr
+- Otherwise add it to the list
+
+remove_course(course_name)
+- Find the course
+- If it isn't there, raise CourseNotFoundErr
+- Otherwise take it out of the list and return it
+
+total_credits()
+- Start at 0
+- Add up the credits from every course
+- Return the total
+
+quality_points()
+- Start at 0
+- Add up the quality points from every course
+- Return the total
+
+earned_credits()
+- Start at 0
+- Add up the earned credits from every course
+- Return the total
+
+gpa()
+- Use calculate_gpa with the semester's quality points and credits
+- Return the GPA
+
+Class Student
+
+Constructor(name)
+- Cut the extra spaces off the name
+- If it's blank, just call them "Student"
+- Save the name
+- Make an empty list for the semesters
+
+find_semester(term_name)
+- Go through the semesters
+- Compare the names without caring about capitals
+- If one matches, return it
+- Otherwise return None
+
+add_semester(term_name)
+- Check if that semester is already there
+- If it is, raise DuplicateSemesterErr
+- Otherwise make a new Semester, add it to the list, and return it
+
+remove_semester(term_name)
+- Find the semester
+- If it isn't there, raise SemesterNotFoundErr
+- Otherwise take it out of the list and return it
+
+all_courses()
+- Grab the courses from every semester
+- Put them all in one list and return it
+
+total_credits(), quality_points(), earned_credits()
+- Each one just adds up that number from every semester and returns it
+
+cumulative_gpa()
+- Use calculate_gpa with all the student's quality points and credits
+- Return the result
+
+what_if_gpa(planned)
+- This shows the student what their GPA would be with some future grades
+- planned is a list of (credits, letter) tuples
+- Start with their current quality points and credits
+- For each planned course, multiply its grade points by its credits and add that to the points
+- Add its credits to the total credits too
+- Work out the new GPA and return it
+
+standing()
+- Get the student's cumulative GPA
+- If there are no grades yet, return "No grades yet"
+- If it's under 2.0, return "Below 2.0 - could be put on academic probation"
+- If it's 3.5 or higher, return "Good standing (Dean's List range)"
+- Otherwise return "Good standing"

@@ -1,0 +1,20 @@
+errors.py - Pseudocode
+
+What this file does: it makes our own error types, so when something goes wrong the program knows exactly what it was.
+
+GPAError
+- This is our main error. It's built off Python's normal Exception.
+- When it gets made, it saves the message and passes it up to Exception.
+
+The specific errors (all of these are built off GPAError):
+- InvalidGradeErr: the grade isn't a real letter or percent
+- InvalidCreditsErr: the credits aren't a whole number from 1 to 6
+- DuplicateCourseErr: that course is already in the semester
+- DuplicateSemesterErr: that semester already exists
+- CourseNotFoundErr: the course isn't in that semester
+- SemesterNotFoundErr: the semester doesn't exist
+- SaveFileErr: the save file is broken or isn't really a save file
+
+None of these add anything new. They just each have their own name.
+
+Why we did it this way: since every error is a GPAError, main can catch all of them at once with one "except GPAError".

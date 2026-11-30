@@ -1,0 +1,388 @@
+GPA Calculator - Full Pseudocode (Colin + Sophia, COP 1500)
+Order: errors, grades, models, storage, main
+
+==================================================================
+errors.py - Pseudocode
+
+What this file does: it makes our own error types, so when something goes wrong the program knows exactly what it was.
+
+GPAError
+- This is our main error. It's built off Python's normal Exception.
+- When it gets made, it saves the message and passes it up to Exception.
+
+The specific errors (all of these are built off GPAError):
+- InvalidGradeErr: the grade isn't a real letter or percent
+- InvalidCreditsErr: the credits aren't a whole number from 1 to 6
+- DuplicateCourseErr: that course is already in the semester
+- DuplicateSemesterErr: that semester already exists
+- CourseNotFoundErr: the course isn't in that semester
+- SemesterNotFoundErr: the semester doesn't exist
+- SaveFileErr: the save file is broken or isn't really a save file
+
+None of these add anything new. They just each have their own name.
+
+Why we did it this way: since every error is a GPAError, main can catch all of them at once with one "except GPAError".
+
+==================================================================
+grades.py - Pseudocode
+
+What this file does: it holds the FGCU grading scale and turns whatever the user types into a letter grade.
+
+The grading scale (GRADE_SCALE)
+- A tuple of (letter, lowest percent for it, grade points), going from highest to lowest:
+  A 93 4.0, A- 90 3.7, B+ 87 3.3, B 83 3.0, B- 80 2.7, C+ 77 2.3,
+  C 73 2.0, C- 70 1.7, D+ 67 1.3, D 63 1.0, D- 60 0.7, F 0 0.0
+- The points come from the FGCU catalog.
+- MAX_PERCENT is 110 so extra credit still works.
+
+build_points_lookup()
+- Make an empty dictionary
+- Go through the scale and put each letter in with its points
+- Return the dictionary
+- We use it to make GRADE_POINTS, like {"A": 4.0, "A-": 3.7, ...}
+- VALID_LETTERS is just a set of all the letters in GRADE_POINTS
+
+clean_letter(letter)
+- Turn it into text, cut off extra spaces, and make it uppercase
+- So " b+ " turns into "B+"
+
+letter_to_points(letter)
+- Clean up the letter first
+- If it's not a real letter, raise InvalidGradeErr
+- Otherwise return how many points it's worth
+
+percent_to_letter(percent)
+- If the percent is below 0 or over 110, raise InvalidGradeErr
+- Go down the scale from the top
+- The first letter where the percent is high enough is the one we return
+- If nothing matches, return "F"
+
+points_to_letter(gpa)
+- If there's no GPA yet, return "N/A"
+- Go down the scale and return the first letter the GPA is high enough for
+- If nothing matches, return "F"
+
+parse_grade(text)
+- Clean up what they typed and take out any "%" sign
+- If it's empty, raise InvalidGradeErr ("no grade entered")
+- If it's already a letter grade, just return it
+- If not, try turning it into a number
+- If that doesn't work either, raise InvalidGradeErr ("not a letter grade or a percent")
+- If it does work, turn the percent into a letter and return that
+
+is_passing(letter)
+- Return true if it's a real letter and it isn't an F
+
+scale_table()
+- Start with a header line
+- Add a lined up row for each grade (letter, lowest percent, points)
+- Join all the lines together and return it
+
+==================================================================
+models.py - Pseudocode
+
+What this file does: it has the 3 main classes, Course, Semester, and Student, and it does all the GPA math.
+
+A student has a bunch of semesters, and each semester has a bunch of courses.
+Quality points = grade points x credits
+GPA = total quality points / total credits
+
+Functions
+
+validate_credits(credits)
+- Try to turn credits into a whole number
+- If that doesn't work, raise InvalidCreditsErr
+- If it's less than 1 or more than 6, raise InvalidCreditsErr
+- Otherwise return the credits
+
+calculate_gpa(points, credits)
+- If credits is 0, return None since you can't divide by 0
+- Otherwise return points / credits
+
+Class Course
+
+Constructor(name, credits, grade)
+- Cut the extra spaces off the name
+- If the name is empty, raise ValueError
+- Save the name
+- Check the credits with validate_credits
+- Turn the grade into a letter with parse_grade (so 91 becomes "A-")
+
+set_grade(grade)
+- Change the letter grade using parse_grade
+
+grade_points()
+- Return how many points the letter grade is worth
+
+quality_points()
+- Return grade points x credits
+
+earned_credits()
+- If the grade is passing, return the credits
+- If not, return 0 since an F doesn't earn any credits
+
+to_record()
+- Return the name, credits, and letter as a tuple
+
+__str__()
+- Return the course as a string like "Math (3 cr) - A"
+
+Class Semester
+
+Constructor(term_name)
+- Cut the extra spaces off the name
+- If it's empty, raise ValueError
+- Save the name
+- Make an empty list for the courses
+
+find_course(course_name)
+- Go through every course in the semester
+- Compare the names without caring about capitals or extra spaces
+- If one matches, return it
+- If nothing matches, return None
+
+add_course(course)
+- Check if the course is already there using find_course
+- If it is, raise DuplicateCourseErr
+- Otherwise add it to the list
+
+remove_course(course_name)
+- Find the course
+- If it isn't there, raise CourseNotFoundErr
+- Otherwise take it out of the list and return it
+
+total_credits()
+- Start at 0
+- Add up the credits from every course
+- Return the total
+
+quality_points()
+- Start at 0
+- Add up the quality points from every course
+- Return the total
+
+earned_credits()
+- Start at 0
+- Add up the earned credits from every course
+- Return the total
+
+gpa()
+- Use calculate_gpa with the semester's quality points and credits
+- Return the GPA
+
+Class Student
+
+Constructor(name)
+- Cut the extra spaces off the name
+- If it's blank, just call them "Student"
+- Save the name
+- Make an empty list for the semesters
+
+find_semester(term_name)
+- Go through the semesters
+- Compare the names without caring about capitals
+- If one matches, return it
+- Otherwise return None
+
+add_semester(term_name)
+- Check if that semester is already there
+- If it is, raise DuplicateSemesterErr
+- Otherwise make a new Semester, add it to the list, and return it
+
+remove_semester(term_name)
+- Find the semester
+- If it isn't there, raise SemesterNotFoundErr
+- Otherwise take it out of the list and return it
+
+all_courses()
+- Grab the courses from every semester
+- Put them all in one list and return it
+
+total_credits(), quality_points(), earned_credits()
+- Each one just adds up that number from every semester and returns it
+
+cumulative_gpa()
+- Use calculate_gpa with all the student's quality points and credits
+- Return the result
+
+what_if_gpa(planned)
+- This shows the student what their GPA would be with some future grades
+- planned is a list of (credits, letter) tuples
+- Start with their current quality points and credits
+- For each planned course, multiply its grade points by its credits and add that to the points
+- Add its credits to the total credits too
+- Work out the new GPA and return it
+
+standing()
+- Get the student's cumulative GPA
+- If there are no grades yet, return "No grades yet"
+- If it's under 2.0, return "Below 2.0 - could be put on academic probation"
+- If it's 3.5 or higher, return "Good standing (Dean's List range)"
+- Otherwise return "Good standing"
+
+==================================================================
+storage.py - Pseudocode
+
+What this file does: it saves the student to a text file and loads them back in later.
+
+How the save file looks (one thing per line, split up with "|"):
+  STUDENT|Sample Student
+  SEMESTER|Fall 2026
+  COURSE|COP 1500 Intro to CS|3|A
+
+SEP is "|" and the default file name is "gpa_data.txt".
+
+student_to_lines(student)
+- Start the list with "STUDENT|" and the student's name
+- For each semester, add a "SEMESTER|" line with its name
+- Under that, add a "COURSE|name|credits|letter" line for each of its courses
+- If a course name has a "|" in it, swap it for "/" so it doesn't mess up the file
+- Return all the lines
+
+save_student(student, filename)
+- Turn the student into lines
+- Open the file for writing (using "with" so it closes on its own)
+- Write each line on its own line
+- Return how many lines got written
+
+load_student(filename)
+- Open the file and read all the lines
+- Start with no student, no semester, and an empty list of warnings
+- Go through each line, keeping track of the line number:
+  - Cut the extra spaces off
+  - If it's blank or starts with "#", skip it (that's a comment)
+  - Split it on "|" and look at the first part (the tag)
+  - If it's STUDENT, make a new Student with that name
+  - If it's SEMESTER, make sure there's a student first (if not, raise SaveFileErr), then add the semester
+  - If it's COURSE, make sure there's a semester first and the line has exactly 4 parts (if not, raise SaveFileErr), then make the Course and add it
+  - If it's anything else, raise SaveFileErr ("unknown tag")
+  - If any of that causes a GPAError, ValueError, or IndexError, don't crash. Just add "skipped line N" and the reason to the warnings and keep going
+- If there's still no student at the end, it wasn't a real save file, so raise SaveFileErr
+- Otherwise return the student and the warnings
+
+==================================================================
+main.py - Pseudocode
+
+What this file does: it's the menu the user actually sees. You run it with "python main.py".
+
+Input helpers (these keep asking until the user types something that works)
+
+get_text(prompt, allow_blank)
+- Keep asking until they type something
+- If they leave it blank and that's allowed, that's fine too
+- If not, tell them to type something and ask again
+
+get_int(prompt, low, high)
+- Keep asking until they give a whole number
+- If it isn't a whole number, tell them and ask again
+- If it's not between low and high, tell them the range and ask again
+- Once it's good, return it
+
+get_yes_no(prompt)
+- Ask (y/n)
+- "y" or "yes" returns true, "n" or "no" returns false
+- Anything else, tell them y or n and ask again
+
+get_grade(prompt)
+- Keep asking for a grade
+- Run it through parse_grade
+- If it gives a GPAError, show them the message and ask again
+
+choose_from_list(items, label)
+- If the list is empty, say there aren't any yet and return None
+- Show the items numbered 1, 2, 3, and so on, plus "0. Cancel"
+- If they pick 0, return None
+- Otherwise return the one they picked
+
+pause()
+- Wait for them to hit Enter
+
+Printing stuff
+
+- divider: prints a line of dashes
+- print_title: prints a title in the middle between two lines
+- format_gpa(gpa): if there's no GPA say "N/A", otherwise show it with 2 decimals
+- print_semester(semester):
+  - Print the semester name
+  - If there are no courses, say "(no courses yet)"
+  - Otherwise print a row for each course (number, name, credits, grade, quality points)
+  - At the bottom, print the semester GPA and letter, and credits earned out of total credits
+
+The menu options
+
+add_semester(student)
+- Ask for the name, add the semester, and say it got added
+
+add_courses(student)
+- If there aren't any semesters yet, make them add one first
+- Have them pick a semester (if they cancel, go back)
+- Then keep going until they say no to "Add another?":
+  - Ask for the name, credits (1 to 6), and grade
+  - Try to make the course and add it, and say it got added
+  - If that gives a GPAError, say it couldn't be added
+
+edit_grade(student)
+- Pick a semester, then a course (cancel goes back)
+- Ask for the new grade and show "old grade -> new grade"
+
+remove_item(student)
+- Ask if they want to remove a course (1), a whole semester (2), or cancel (0)
+- Pick the semester
+- For a course, pick the course, double check with y/n, then remove it
+- For a semester, double check with y/n, then remove the whole thing
+
+view_transcript(student)
+- If there are no semesters, say so and go back
+- Print every semester
+- Then print the overall GPA, credits, earned credits, quality points, and standing
+
+what_if(student)
+- Start an empty list of planned courses
+- Keep asking for credits (0 means they're done) and a grade, and add each one to the list
+- If they didn't put anything in, say "Nothing entered" and go back
+- Show their current GPA, what it would be with those grades, and how much it changes
+
+show_scale(student)
+- Print the grading scale table and a note that it comes from the FGCU catalog
+
+save(student)
+- Ask for a file name (just hitting Enter uses gpa_data.txt)
+- Try to save and say how many lines got saved
+- If that gives an OSError, say it couldn't save
+
+load(student)
+- Ask for a file name (just hitting Enter uses gpa_data.txt)
+- Try to load it
+- If the file isn't there, say it can't find it and keep the old student
+- If it's a bad save file, say it couldn't load and keep the old student
+- If it works, show any warnings, say how many semesters and courses got loaded, and return the new student so it replaces the old one
+
+The main menu
+
+- MENU is a dictionary that matches each number to its text and function:
+  1 Add a semester, 2 Add courses, 3 Edit a grade, 4 Remove,
+  5 View transcript, 6 What if, 7 Grading scale, 8 Save, 9 Load
+- READ_ONLY is the set {5, 6, 7, 8}, since those don't change anything
+
+print_menu(student)
+- Print the title, the student's name, and their overall GPA
+- Print each menu option with its number
+- Print "0. Quit"
+
+main()
+- Ask for their name (blank is fine) and make the Student
+- Start with nothing unsaved and the program running
+- While it's running:
+  - Show the menu and ask for a choice from 0 to 9
+  - If they pick 0: if there are unsaved changes, ask if they want to save first. Then stop running
+  - Otherwise grab that option's function from MENU and try running it:
+    - For 9 (Load), the function gives back a new student, so swap it in and mark everything as saved
+    - For anything else, just run it. If it was 8 (Save), mark everything as saved. If it changed something (not in READ_ONLY), mark it as unsaved
+  - If a GPAError happens, print "Error:" and the message
+  - If a ValueError happens, print "Invalid input:" and the message
+  - Either way, pause at the end so they can read it
+- Once they quit, print "Bye!"
+
+Starting the program
+- If this file is being run directly (__name__ == "__main__"), run main()
+- If they hit Ctrl+C or the input ends, just print "Closed." instead of crashing

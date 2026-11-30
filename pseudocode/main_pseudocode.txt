@@ -1,0 +1,125 @@
+main.py - Pseudocode
+
+What this file does: it's the menu the user actually sees. You run it with "python main.py".
+
+Input helpers (these keep asking until the user types something that works)
+
+get_text(prompt, allow_blank)
+- Keep asking until they type something
+- If they leave it blank and that's allowed, that's fine too
+- If not, tell them to type something and ask again
+
+get_int(prompt, low, high)
+- Keep asking until they give a whole number
+- If it isn't a whole number, tell them and ask again
+- If it's not between low and high, tell them the range and ask again
+- Once it's good, return it
+
+get_yes_no(prompt)
+- Ask (y/n)
+- "y" or "yes" returns true, "n" or "no" returns false
+- Anything else, tell them y or n and ask again
+
+get_grade(prompt)
+- Keep asking for a grade
+- Run it through parse_grade
+- If it gives a GPAError, show them the message and ask again
+
+choose_from_list(items, label)
+- If the list is empty, say there aren't any yet and return None
+- Show the items numbered 1, 2, 3, and so on, plus "0. Cancel"
+- If they pick 0, return None
+- Otherwise return the one they picked
+
+pause()
+- Wait for them to hit Enter
+
+Printing stuff
+
+- divider: prints a line of dashes
+- print_title: prints a title in the middle between two lines
+- format_gpa(gpa): if there's no GPA say "N/A", otherwise show it with 2 decimals
+- print_semester(semester):
+  - Print the semester name
+  - If there are no courses, say "(no courses yet)"
+  - Otherwise print a row for each course (number, name, credits, grade, quality points)
+  - At the bottom, print the semester GPA and letter, and credits earned out of total credits
+
+The menu options
+
+add_semester(student)
+- Ask for the name, add the semester, and say it got added
+
+add_courses(student)
+- If there aren't any semesters yet, make them add one first
+- Have them pick a semester (if they cancel, go back)
+- Then keep going until they say no to "Add another?":
+  - Ask for the name, credits (1 to 6), and grade
+  - Try to make the course and add it, and say it got added
+  - If that gives a GPAError, say it couldn't be added
+
+edit_grade(student)
+- Pick a semester, then a course (cancel goes back)
+- Ask for the new grade and show "old grade -> new grade"
+
+remove_item(student)
+- Ask if they want to remove a course (1), a whole semester (2), or cancel (0)
+- Pick the semester
+- For a course, pick the course, double check with y/n, then remove it
+- For a semester, double check with y/n, then remove the whole thing
+
+view_transcript(student)
+- If there are no semesters, say so and go back
+- Print every semester
+- Then print the overall GPA, credits, earned credits, quality points, and standing
+
+what_if(student)
+- Start an empty list of planned courses
+- Keep asking for credits (0 means they're done) and a grade, and add each one to the list
+- If they didn't put anything in, say "Nothing entered" and go back
+- Show their current GPA, what it would be with those grades, and how much it changes
+
+show_scale(student)
+- Print the grading scale table and a note that it comes from the FGCU catalog
+
+save(student)
+- Ask for a file name (just hitting Enter uses gpa_data.txt)
+- Try to save and say how many lines got saved
+- If that gives an OSError, say it couldn't save
+
+load(student)
+- Ask for a file name (just hitting Enter uses gpa_data.txt)
+- Try to load it
+- If the file isn't there, say it can't find it and keep the old student
+- If it's a bad save file, say it couldn't load and keep the old student
+- If it works, show any warnings, say how many semesters and courses got loaded, and return the new student so it replaces the old one
+
+The main menu
+
+- MENU is a dictionary that matches each number to its text and function:
+  1 Add a semester, 2 Add courses, 3 Edit a grade, 4 Remove,
+  5 View transcript, 6 What if, 7 Grading scale, 8 Save, 9 Load
+- READ_ONLY is the set {5, 6, 7, 8}, since those don't change anything
+
+print_menu(student)
+- Print the title, the student's name, and their overall GPA
+- Print each menu option with its number
+- Print "0. Quit"
+
+main()
+- Ask for their name (blank is fine) and make the Student
+- Start with nothing unsaved and the program running
+- While it's running:
+  - Show the menu and ask for a choice from 0 to 9
+  - If they pick 0: if there are unsaved changes, ask if they want to save first. Then stop running
+  - Otherwise grab that option's function from MENU and try running it:
+    - For 9 (Load), the function gives back a new student, so swap it in and mark everything as saved
+    - For anything else, just run it. If it was 8 (Save), mark everything as saved. If it changed something (not in READ_ONLY), mark it as unsaved
+  - If a GPAError happens, print "Error:" and the message
+  - If a ValueError happens, print "Invalid input:" and the message
+  - Either way, pause at the end so they can read it
+- Once they quit, print "Bye!"
+
+Starting the program
+- If this file is being run directly (__name__ == "__main__"), run main()
+- If they hit Ctrl+C or the input ends, just print "Closed." instead of crashing
