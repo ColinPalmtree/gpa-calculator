@@ -102,3 +102,21 @@ def is_passing(letter):
   # at FGCU D- and up is passing for undergrads (you get the credits for the class),
   # although some majors require a C or better 
   return letter_to_points(letter) > 0.0
+
+
+def points_to_letter(gpa):
+  # turns a GPA back into a letter, like 3.4 --> "B+" (used on the transcript)
+  if gpa is None:
+    return "N/A"
+  for letter, points in Grade_points.items():
+    if gpa >= points:
+      return letter
+  return "F"
+
+
+def scale_table():
+  # the grading scale as a lined up table for menu option 7
+  lines = [f"{'Letter':<8}{'Min %':<8}{'Points':<8}"]
+  for cutoff, letter in Percent_cutoffs:
+    lines.append(f"{letter:<8}{cutoff:<8}{Grade_points[letter]:<8.1f}")
+  return "\n".join(lines)
