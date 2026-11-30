@@ -1,0 +1,18 @@
+# Sample save file for the demo. Load it with menu option 9 and type:
+#   sample_data/sample_student.txt
+STUDENT|Sample Student
+SEMESTER|Fall 2025
+COURSE|ENC 1101 Composition I|3|B+
+COURSE|MAC 2311 Calculus I|4|C+
+COURSE|COP 2006 Programming I|3|A
+COURSE|PSY 2012 General Psychology|3|B
+SEMESTER|Spring 2026
+COURSE|ENC 1102 Composition II|3|A-
+COURSE|MAC 2312 Calculus II|4|B-
+COURSE|COP 3003 Programming II|3|A
+COURSE|PHY 2048 General Physics I|4|B
+SEMESTER|Fall 2026
+COURSE|COP 1500 Intro to Computer Science|3|A
+COURSE|MAD 3107 Discrete Mathematics|3|B+
+COURSE|PHY 2049 General Physics II|4|B
+COURSE|CEN 4072 Software Testing|3|A
